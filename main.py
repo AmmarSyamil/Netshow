@@ -13,7 +13,7 @@ class MainWindow(QMainWindow):
         file.open(QFile.ReadOnly)
 
         self.ui = loader.load(file, self)  # load into self
-        
+        # self.show()
         file.close()
 
 

@@ -1,53 +1,26 @@
-data ={
-    1: {
-        "type": "IPv4",
-        "hostname": "example.com",
-        "port": 0,
-        "timeout": 3.0,
-        "elapsed_ms": 42,
-        "ip": "23.192.228.84",
-    },
-    2: {
-        "type": "IPv4",
-        "hostname": "example.com",
-        "port": 0,
-        "timeout": 3.0,
-        "elapsed_ms": 42,
-        "ip": "23.192.228.80",
-    },
-    3: {
-        "type": "IPv4",
-        "hostname": "example.com",
-        "port": 0,
-        "timeout": 3.0,
-        "elapsed_ms": 42,
-        "ip": "96.7.128.175",
-    },
-    4: {
-        "type": "IPv4",
-        "hostname": "example.com",
-        "port": 0,
-        "timeout": 3.0,
-        "elapsed_ms": 42,
-        "ip": "23.215.0.136",
-    },
-    5: {
-        "type": "IPv4",
-        "hostname": "example.com",
-        "port": 0,
-        "timeout": 3.0,
-        "elapsed_ms": 42,
-        "ip": "96.7.128.198",
-    },
-    6: {
-        "type": "IPv4",
-        "hostname": "example.com",
-        "port": 0,
-        "timeout": 3.0,
-        "elapsed_ms": 42,
-        "ip": "23.215.0.138",
-    },
-}
+#ai code just for testing
+import socket, requests, dns.resolver
 
-for i in data:
-    print(data[i]["ip"])
+def system_dns(domain):
+    try: return socket.gethostbyname_ex(domain)[2]
+    except Exception: return []
+
+def doh_cloudflare(domain):
+    r = requests.get("https://cloudflare-dns.com/dns-q  uery",
+                     headers={"accept":"application/dns-json"},
+                     params={"name":domain,"type":"A"}, timeout=5)
+    r.raise_for_status()
+    return [a["data"] for a in r.json().get("Answer", []) if a.get("type")==1]
+
+def dnspython_query(domain, resolver_ip):
+    r = dns.resolver.Resolver()
+    r.nameservers = [resolver_ip]
+    try:
+        return [x.to_text() for x in r.resolve(domain, "A", lifetime=3)]
+    except Exception as e:
+        return ["ERROR:"+str(e)]
+
+domain = "reddit.com"
+print("System DNS:", system_dns(domain))
+print("DoH Cloudflare:", doh_cloudflare(domain))
+print("ISP resolver:", dnspython_query(domain, "202.65.113.54"))  # example ISP

@@ -1,9 +1,8 @@
 import socket, ssl, time
-from tcp import resolve_system as tcp_resolve
+from tcp import tcp_check as tcp_resolve
 
-def resolve_system(hostname, tcp, port=443, family=socket.AF_UNSPEC, timeout=3.0):
+def tls_check(hostname, tcp, port=443, family=socket.AF_UNSPEC, timeout=3.0):
     context = ssl.create_default_context()
-    t0 = time.monotonic()
     
     try:
         # print(tcp)
@@ -25,8 +24,20 @@ def resolve_system(hostname, tcp, port=443, family=socket.AF_UNSPEC, timeout=3.0
         # return str(e)
         raise Exception(str(e))
 
-hostname = "example.com"
-port = 443
-timeout = 3.0
-tcp = tcp_resolve(hostname, port, timeout)
-# print(resolve_system("example.com", tcp))
+
+#optional
+def validation_cert(tcp):
+    try:
+        cert = tcp.getpeercert()
+        if not cert or cert == {} or cert is None:
+            raise ValueError("No certificate found")
+        return cert
+    except Exception as e:
+        raise Exception(f"Certificate validation failed: {str(e)}")
+
+
+# hostname = "example.com"
+# port = 443
+# timeout = 3.0
+# tcp = tcp_resolve(hostname, port, timeout)
+# print(resolve_system("example.com", tcp).getpeercert())
